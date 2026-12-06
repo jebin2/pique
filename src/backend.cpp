@@ -13,6 +13,7 @@
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QUrl>
+#include <QUrlQuery>
 
 void Backend::note(const QString &message) {
     m_message = message;
@@ -43,6 +44,51 @@ QString Backend::normalize(const QString &input) const {
     if (host.match(text).hasMatch())
         return QStringLiteral("https://") + text;
     return QStringLiteral("https://duckduckgo.com/?q=") + QString::fromUtf8(QUrl::toPercentEncoding(text));
+}
+
+QString Backend::videoUrl(const QString &input) {
+    const QUrl url(input.trimmed());
+    if (!url.isValid() || (url.scheme() != QStringLiteral("https") && url.scheme() != QStringLiteral("http")))
+        return {};
+    const QString host = url.host().toLower();
+    const QUrlQuery query(url);
+    const QStringList path = url.path().split(QLatin1Char('/'), Qt::SkipEmptyParts);
+    QString id;
+    QString start = query.queryItemValue(QStringLiteral("t"));
+    if (host == QStringLiteral("youtu.be") || host == QStringLiteral("www.youtu.be")) {
+        if (path.size() == 1)
+            id = path.at(0);
+    } else if (host == QStringLiteral("youtube.com") || host == QStringLiteral("www.youtube.com")
+               || host == QStringLiteral("m.youtube.com") || host == QStringLiteral("youtube-nocookie.com")
+               || host == QStringLiteral("www.youtube-nocookie.com")) {
+        if (path.size() == 1 && path.at(0) == QStringLiteral("watch"))
+            id = query.queryItemValue(QStringLiteral("v"));
+        else if (path.size() == 2 && (path.at(0) == QStringLiteral("shorts") || path.at(0) == QStringLiteral("live")
+                                      || path.at(0) == QStringLiteral("embed") || path.at(0) == QStringLiteral("v")))
+            id = path.at(1);
+        if (start.isEmpty())
+            start = query.queryItemValue(QStringLiteral("start"));  // embed links
+    }
+    static const QRegularExpression videoId(QStringLiteral("^[A-Za-z0-9_-]{11}$"));
+    if (!videoId.match(id).hasMatch())
+        return {};
+    QUrlQuery out;
+    out.addQueryItem(QStringLiteral("v"), id);
+    static const QRegularExpression simple(QStringLiteral("^[A-Za-z0-9_-]{1,64}$"));
+    for (const QString &key : {QStringLiteral("list"), QStringLiteral("index")}) {
+        const QString value = query.queryItemValue(key);
+        if (simple.match(value).hasMatch())
+            out.addQueryItem(key, value);
+    }
+    if (simple.match(start).hasMatch())
+        out.addQueryItem(QStringLiteral("t"), start);
+    return QStringLiteral("https://www.youtube.com/watch?") + out.toString(QUrl::FullyEncoded);
+}
+
+bool Backend::isVideoPage(const QString &input) {
+    const QUrl url(input);
+    return url.scheme() == QStringLiteral("https") && url.host() == QStringLiteral("www.youtube.com")
+        && url.path() == QStringLiteral("/watch") && QUrlQuery(url).hasQueryItem(QStringLiteral("v"));
 }
 
 void Backend::keep(const QString &url) {

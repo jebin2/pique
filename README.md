@@ -13,6 +13,8 @@ pique brings that to Hyprland as one small floating window:
 - **Ephemeral** — off-the-record profile: no history, no cookies on disk.
   Close the window and the peek never happened.
 - **Summonable** — one shortcut over any link or highlighted text, and it opens in about 0.1 s. Every peek is its own window.
+- **Video only** — a YouTube link (watch, youtu.be, shorts, live or embed) opens
+  as just the player in a 16:9 window, with YouTube's own controls.
 
 ## Install
 
@@ -26,8 +28,8 @@ pacman pulls in the Qt libraries it needs from the Arch repositories.
 
 Or do the same by hand:
 
-    curl -LO https://github.com/jebin2/pique/releases/download/v0.1.1/pique-0.1.1-1-x86_64.pkg.tar.zst
-    sudo pacman -U pique-0.1.1-1-x86_64.pkg.tar.zst
+    curl -LO https://github.com/jebin2/pique/releases/download/v0.1.2/pique-0.1.2-1-x86_64.pkg.tar.zst
+    sudo pacman -U pique-0.1.2-1-x86_64.pkg.tar.zst
 
 (Download first: pacman wants a signature for packages it fetches from a URL
 itself. The release page lists the file's SHA-256 for `sha256sum`.)
@@ -54,9 +56,9 @@ registration reopens.
 | `Super+Shift+click` | Same as `Super+Shift+L` |
 | `Alt+Shift+click` on a link, in Brave or Chromium | Peek that link |
 
-Inside a peek, the icons above the window are: reader mode, copy the URL, open
-it in your browser (and close the peek), tile the window into the workspace,
-and close. `Ctrl+W` closes the peek, `Esc` closes an empty one or leaves a
+Inside a peek, the icons above the window are: on a YouTube video, video only
+or the whole page; reader mode, copy the URL, open it in your browser (and
+close the peek), tile the window into the workspace, and close. `Ctrl+W` closes the peek, `Esc` closes an empty one or leaves a
 fullscreen video. Links that want a new tab open in the peek itself.
 
 pique also works from a terminal:

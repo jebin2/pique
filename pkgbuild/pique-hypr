@@ -116,6 +116,16 @@ window_block='-- BEGIN pique
 -- The icon overlay is a second frameless window parked above the page.
 o.window("^pique$", { float = true })
 o.window({ class = "^pique$", title = "^pique-tools$" }, { float = true, border_size = 0, no_shadow = true, no_blur = true, allows_input = true, no_initial_focus = true, focus_on_activate = false, animation = "none" })
+-- pique draws its own controls (the icons above the peek), so neither window
+-- takes a title bar from the Omarchy titlebars plugin. Hyprland rejects the
+-- rule when that plugin is not there, so only with it.
+do
+  local titlebars = io.open("/usr/lib/omarchy-hyprland-titlebars/titlebars.so", "r")
+  if titlebars then
+    titlebars:close()
+    hl.window_rule({ match = { class = "^pique$" }, ["hyprbars:no_bar"] = true })
+  end
+end
 -- END pique'
 
 strip_block() {

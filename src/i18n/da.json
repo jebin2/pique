@@ -28,5 +28,7 @@
   "The site's security certificate was rejected.": "Stedets sikkerhedscertifikat blev afvist.",
   "A permission request from the page was denied.": "En tilladelsesanmodning fra siden blev afvist.",
   "omarchy-launch-browser was not found — set a default browser with 'omarchy default browser <browser>'.": "omarchy-launch-browser blev ikke fundet — vælg en standardbrowser med 'omarchy default browser <browser>'.",
-  "%1 could not be started.": "%1 kunne ikke startes."
+  "%1 could not be started.": "%1 kunne ikke startes.",
+  "Video only": "Kun video",
+  "Show the whole page": "Vis hele siden"
 }

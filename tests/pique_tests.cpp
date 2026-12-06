@@ -88,6 +88,43 @@ private slots:
         QCOMPARE(Backend::peekArgs("", "   "), QStringList{});
     }
 
+    void videoLinksBecomeWatchPages() {
+        const QString watch = QStringLiteral("https://www.youtube.com/watch?v=aqz-KE-bpKQ");
+        QCOMPARE(Backend::videoUrl("https://www.youtube.com/watch?v=aqz-KE-bpKQ&feature=share"), watch);
+        QCOMPARE(Backend::videoUrl("https://youtu.be/aqz-KE-bpKQ?si=abc"), watch);
+        QCOMPARE(Backend::videoUrl("https://m.youtube.com/watch?v=aqz-KE-bpKQ"), watch);
+        QCOMPARE(Backend::videoUrl("https://www.youtube.com/shorts/aqz-KE-bpKQ"), watch);
+        QCOMPARE(Backend::videoUrl("https://www.youtube.com/live/aqz-KE-bpKQ"), watch);
+        QCOMPARE(Backend::videoUrl("https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?start=30"), watch + "&t=30");
+        // Start time and playlist come along.
+        QCOMPARE(Backend::videoUrl("https://youtu.be/aqz-KE-bpKQ?t=1m5s"), watch + "&t=1m5s");
+        QCOMPARE(Backend::videoUrl("https://www.youtube.com/watch?v=aqz-KE-bpKQ&list=PL123_ab&index=4"),
+                 watch + "&list=PL123_ab&index=4");
+        // Not a video.
+        QCOMPARE(Backend::videoUrl("https://www.youtube.com/@channel"), QString());
+        QCOMPARE(Backend::videoUrl("https://www.youtube.com/watch?v=short"), QString());
+        QCOMPARE(Backend::videoUrl("https://evil.example/watch?v=aqz-KE-bpKQ"), QString());
+        QCOMPARE(Backend::videoUrl("https://youtube.com.evil.example/watch?v=aqz-KE-bpKQ"), QString());
+        QCOMPARE(Backend::videoUrl("javascript:alert(1)"), QString());
+
+        QVERIFY(Backend::isVideoPage(watch));
+        QVERIFY(Backend::isVideoPage(watch + "&t=30"));
+        QVERIFY(!Backend::isVideoPage("https://www.youtube.com/"));
+        QVERIFY(!Backend::isVideoPage("https://www.youtube.com/shorts/aqz-KE-bpKQ"));
+    }
+
+    void videoWindowFitsSixteenByNine() {
+        auto client = [](const char *json) { return QJsonDocument::fromJson(json).object(); };
+        const QJsonObject page = client(R"({"address":"0xp","size":[780,600],"floating":true,"fullscreen":0})");
+        QCOMPARE(Hyprland::fitStep(page, 780, 439),
+                 QStringLiteral("hl.dsp.window.resize({ window = \"address:0xp\", x = 780, y = 439, relative = false })"));
+        // Already that size, tiled, fullscreen, or nothing asked: left alone.
+        QVERIFY(Hyprland::fitStep(page, 781, 599).isEmpty());
+        QVERIFY(Hyprland::fitStep(client(R"({"address":"0xp","size":[780,600],"floating":false,"fullscreen":0})"), 780, 439).isEmpty());
+        QVERIFY(Hyprland::fitStep(client(R"({"address":"0xp","size":[780,600],"floating":true,"fullscreen":2})"), 780, 439).isEmpty());
+        QVERIFY(Hyprland::fitStep(page, 0, 0).isEmpty());
+    }
+
     void normalizeAddsHttpsToBareHosts() {
         Backend backend;
         QCOMPARE(backend.normalize("example.com"), QStringLiteral("https://example.com"));

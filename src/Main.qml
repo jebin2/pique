@@ -35,10 +35,37 @@ ApplicationWindow {
         close()
     }
 
+    // A YouTube video shows as the video only (PeekLayer); this button state
+    // is per window, on until you ask for the whole page.
+    property bool videoOnly: true
+    readonly property bool onVideo: currentView !== null && backend.isVideoPage(currentView.url.toString())
+
+    function syncVideo() {
+        if (!currentView)
+            return
+        const on = videoOnly && onVideo
+        // window.piqueVideo comes from PeekLayer's script (YouTube pages only).
+        currentView.runJavaScript("window.piqueVideo && window.piqueVideo(" + on + ")",
+            WebEngineScript.ApplicationWorld, function() {})
+    }
+
+    function toggleVideoOnly() {
+        videoOnly = !videoOnly
+        syncVideo()
+        hyprland.fitVideo(videoOnly)
+        hyprland.poll()
+    }
+
     function openBase(url) {
-        const target = url ? backend.normalize(url) : ""
+        let target = url ? backend.normalize(url) : ""
         if (!target)
             return
+        const video = backend.videoUrl(target)
+        if (video) {
+            target = video
+            videoOnly = true
+            hyprland.fitVideo(true)
+        }
         ensureProfile()
         const layer = peekLayer.createObject(content, {})
         layer.width = Qt.binding(() => content.width)
@@ -95,7 +122,8 @@ ApplicationWindow {
 
     Connections {
         target: win.currentView
-        function onUrlChanged() { win.syncReader() }
+        function onUrlChanged() { win.syncReader(); win.syncVideo() }
+        function onLoadingChanged(request) { win.syncVideo() }
         function onRenderProcessTerminated(terminationStatus, exitCode) {
             backend.note(qsTr("The page renderer stopped."))
         }
@@ -338,6 +366,10 @@ ApplicationWindow {
                 height: 36
                 padding: 0
                 flat: true
+                // The tooltip and the lighter circle follow the hover. Qt
+                // only tracks it when the platform theme asks for hover
+                // effects, and Omarchy's (qtengine) says no.
+                hoverEnabled: true
                 display: AbstractButton.IconOnly
                 icon.width: 16
                 icon.height: 16
@@ -365,6 +397,13 @@ ApplicationWindow {
                 anchors.bottom: parent.bottom
                 spacing: 8
 
+                RoundTool {
+                    visible: win.onVideo
+                    icon.source: "qrc:/icons/video.svg"
+                    hint: win.videoOnly ? qsTr("Show the whole page") : qsTr("Video only")
+                    mark: win.videoOnly ? theme.accent : "#e8e8ea"
+                    onClicked: win.toggleVideoOnly()
+                }
                 RoundTool {
                     icon.source: "qrc:/icons/reader.svg"
                     hint: qsTr("Reader mode")

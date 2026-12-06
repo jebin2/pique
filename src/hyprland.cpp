@@ -99,6 +99,8 @@ void Hyprland::applyClients(const QByteArray &clientsJson) {
             havePage = true;
         }
     }
+    if (havePage)
+        applyFit(page);
     if (!havePage || !haveTools) {
         // The icon row is new again when it comes back (after fullscreen),
         // and Hyprland would give it the keys.
@@ -167,6 +169,48 @@ QString Hyprland::followStep(const QJsonObject &page, const QJsonObject &tools) 
     if (qAbs(toolsAt.at(0).toInt() - x) <= 2 && qAbs(toolsAt.at(1).toInt() - y) <= 2)
         return {};
     return QStringLiteral("hl.dsp.window.move({ %1, x = %2, y = %3, relative = false })").arg(target).arg(x).arg(y);
+}
+
+void Hyprland::fitVideo(bool on) {
+    m_fit = on ? Fit::Video : (m_savedWidth > 0 ? Fit::Restore : Fit::None);
+}
+
+void Hyprland::applyFit(const QJsonObject &page) {
+    if (m_fit == Fit::None || m_resize.state() != QProcess::NotRunning)
+        return;
+    const QJsonArray size = page.value(QStringLiteral("size")).toArray();
+    if (size.size() < 2)
+        return;
+    int width = m_savedWidth;
+    int height = m_savedHeight;
+    if (m_fit == Fit::Video) {
+        if (m_savedWidth <= 0) {
+            m_savedWidth = size.at(0).toInt();
+            m_savedHeight = size.at(1).toInt();
+        }
+        width = size.at(0).toInt();
+        height = qRound(width * 9.0 / 16.0);
+    } else {
+        m_savedWidth = 0;
+        m_savedHeight = 0;
+    }
+    m_fit = Fit::None;
+    const QString step = fitStep(page, width, height);
+    if (!step.isEmpty())
+        m_resize.start(QStringLiteral("hyprctl"), {QStringLiteral("dispatch"), step});
+}
+
+QString Hyprland::fitStep(const QJsonObject &page, int width, int height) {
+    const QString address = page.value(QStringLiteral("address")).toString();
+    const QJsonArray size = page.value(QStringLiteral("size")).toArray();
+    if (address.isEmpty() || width <= 0 || height <= 0 || size.size() < 2)
+        return {};
+    if (!page.value(QStringLiteral("floating")).toBool() || page.value(QStringLiteral("fullscreen")).toInt() != 0)
+        return {};
+    if (qAbs(size.at(0).toInt() - width) <= 2 && qAbs(size.at(1).toInt() - height) <= 2)
+        return {};
+    return QStringLiteral("hl.dsp.window.resize({ window = \"address:%1\", x = %2, y = %3, relative = false })")
+        .arg(address).arg(width).arg(height);
 }
 
 void Hyprland::tileIntoWorkspace() {

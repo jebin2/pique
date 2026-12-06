@@ -36,7 +36,15 @@ public:
     // the UI thread. Once the icons are sitting still, ask less often.
     Q_INVOKABLE void poll();
 
+    // A video fills a 16:9 window: on makes the floating page 16:9 at its
+    // width (remembering its size), off puts that size back. Done at the
+    // next poll; a tiled or fullscreen page is left alone.
+    Q_INVOKABLE void fitVideo(bool on);
+
     static Window windowForPid(const QByteArray &clientsJson, qint64 pid);
+    // The hyprctl dispatch that gives the floating page this size, or empty
+    // (already that size, tiled, fullscreen, or no size asked).
+    static QString fitStep(const QJsonObject &page, int width, int height);
     // The next hyprctl dispatch that brings the icon row to the page: same
     // pin state, same workspace, then parked above the page's top right
     // corner. Empty once it is there. One step per poll.
@@ -65,4 +73,10 @@ private:
     // row, so the page is focused once when both windows have appeared.
     QProcess m_focus;
     bool m_pageFocused = false;
+    enum class Fit { None, Video, Restore };
+    Fit m_fit = Fit::None;
+    int m_savedWidth = 0;
+    int m_savedHeight = 0;
+    QProcess m_resize;
+    void applyFit(const QJsonObject &page);
 };

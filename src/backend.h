@@ -29,6 +29,14 @@ public:
     // Turns typed text into a URL: schemes pass through, bare hosts get
     // https://, and everything else becomes a DuckDuckGo search.
     Q_INVOKABLE QString normalize(const QString &input) const;
+    // A YouTube video link of any kind (watch, youtu.be, shorts, live,
+    // embed) as its plain watch page, which a peek shows as the video only.
+    // Embed links fail on their own (YouTube wants a host page), and shorts
+    // play fine on the watch page. Keeps the start time and playlist. Empty
+    // for anything else.
+    Q_INVOKABLE static QString videoUrl(const QString &url);
+    // The page is a YouTube watch page (also after following a link in it).
+    Q_INVOKABLE static bool isVideoPage(const QString &url);
     // Hands the page to Omarchy's default browser; reports a problem in the
     // window instead of failing quietly.
     Q_INVOKABLE void keep(const QString &url);

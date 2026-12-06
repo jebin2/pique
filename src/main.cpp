@@ -39,7 +39,7 @@ int main(int argc, char *argv[]) {
         return 0;
     }
     if (launch.version) {
-        qInfo("pique 0.1.1");
+        qInfo("pique 0.1.2");
         return 0;
     }
     if (launch.stopStandby) {
@@ -63,7 +63,7 @@ int main(int argc, char *argv[]) {
     QtWebEngineQuick::initialize();
     QGuiApplication app(argc, argv);
     app.setApplicationName("pique");
-    app.setApplicationVersion("0.1.1");
+    app.setApplicationVersion("0.1.2");
 
     // Matches the window to pique.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon.
