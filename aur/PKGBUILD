@@ -1,6 +1,6 @@
 # Maintainer: Jebin Einstein <jebineinstein at gmail dot com>
 pkgname=pique
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='The peek browser for Omarchy and Hyprland: look at a link without paying for it with a tab'
 arch=('x86_64' 'aarch64')
@@ -12,7 +12,7 @@ optdepends=('python-gobject: peek links and selections in GTK and Qt apps (acces
             'at-spi2-core: peek links and selections in GTK and Qt apps (accessibility bus)')
 install=pique.install
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('7c314b9ad47e934570b3d6199e61e9308cf63772bf71a068236cb19f48d6a22b')
+sha256sums=('ca386c3271787dbbad02c58cc942168947fb03ff2accc967172f5a41ebabad1a')
 
 build() {
   cd "$pkgname-$pkgver"
